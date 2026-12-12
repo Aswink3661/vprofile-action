@@ -80,8 +80,12 @@ jobs:
           name: checkstyle-report
           path: target
 
-      - name: SonarQube scan
+      # Scans the code, then waits for SonarCloud's quality gate result and
+      # fails this step if the gate fails. (sonarqube-quality-gate-action
+      # only supports SonarQube Server, not SonarCloud.)
+      - name: SonarCloud scan and quality gate check
         uses: SonarSource/sonarqube-scan-action@v5
+        timeout-minutes: 10
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
@@ -96,15 +100,5 @@ jobs:
             -Dsonar.junit.reportPaths=target/surefire-reports
             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
             -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml
-
-      - name: SonarQube quality gate check
-        id: quality-gate
-        uses: SonarSource/sonarqube-quality-gate-action@v1
-        timeout-minutes: 5
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sonarcloud.io
-
-      - name: Show quality gate status
-        if: always() && steps.quality-gate.outcome != 'skipped'
-        run: echo "Quality gate status ${{ steps.quality-gate.outputs.quality-gate-status }}"
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300

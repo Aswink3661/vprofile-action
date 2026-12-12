@@ -87,7 +87,7 @@ jobs:
       # fails this step if the gate fails. (sonarqube-quality-gate-action
       # only supports SonarQube Server, not SonarCloud.)
       - name: SonarCloud scan and quality gate check
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         timeout-minutes: 10
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

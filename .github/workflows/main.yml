@@ -38,6 +38,9 @@ jobs:
   checkstyle:
     name: Checkstyle
     runs-on: ubuntu-latest
+    # Run after test so this job reuses the Maven cache that test saves,
+    # instead of both jobs downloading from Maven Central at once (avoids 429s).
+    needs: test
     steps:
       - name: Code checkout
         uses: actions/checkout@v4
